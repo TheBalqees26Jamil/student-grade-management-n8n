@@ -1,0 +1,196 @@
+{
+  "name": "Student Statistics",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "574da1ef-bd7e-42c7-a330-bb310dd8040b",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Student Grade Management System",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 603445964,
+          "mode": "list",
+          "cachedResultName": "Results",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=603445964"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        208,
+        0
+      ],
+      "id": "5575972d-af45-4608-98c9-e2649f22377c",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const students = $input.all().map(item => item.json);\n\n// Total Students\nconst totalStudents = students.length;\n\n// Passed / Failed\nconst passedStudents = students.filter(\n  student => student.Status === \"pass\"\n).length;\n\nconst failedStudents = students.filter(\n  student => student.Status === \"fail\"\n).length;\n\n\n// Averages\nconst averages = students.map(\n  student => Number(student.Average)\n);\n\nconst highestAverage = Math.max(...averages);\n\nconst lowestAverage = Math.min(...averages);\n\nconst overallAverage =\n  averages.reduce((sum, avg) => sum + avg, 0) / averages.length;\n\n\n// Honor List\nconst honorStudents = students.filter(\n  student => Number(student.Average) >= 90\n).map(\n  student => student.Student_Name\n);\n\n\n// Return Statistics\n\nreturn [\n  {\n    json: {\n      Total_Students: totalStudents,\n      Passed_Students: passedStudents,\n      Failed_Students: failedStudents,\n      Highest_Average: highestAverage,\n      Lowest_Average: lowestAverage,\n      Overall_Average: Number(overallAverage.toFixed(2)),\n      Honor_List: honorStudents.join(\", \")\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "42e3b6a3-eba6-4aad-af3e-4408dc9dff78",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Student Grade Management System",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1089156409,
+          "mode": "list",
+          "cachedResultName": "Statistics",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=1089156409"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Metric": "={{ $json.Metrics }}",
+            "Value": "={{ $json.Value }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Metric",
+              "displayName": "Metric",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Value",
+              "displayName": "Value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        832,
+        0
+      ],
+      "id": "9bf4d468-a26f-44c7-8bf0-96c2516fb9d4",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const stats = $input.first().json;\n\nreturn [\n  {\n    json: {\n      Metrics: \"Total Students\",\n      Value: stats.Total_Students\n    }\n  },\n  {\n    json: {\n      Metrics: \"Passed Students\",\n      Value: stats.Passed_Students\n    }\n  },\n  {\n    json: {\n      Metrics: \"Failed Students\",\n      Value: stats.Failed_Students\n    }\n  },\n  {\n    json: {\n      Metrics: \"Highest Average\",\n      Value: stats.Highest_Average\n    }\n  },\n  {\n    json: {\n      Metrics: \"Lowest Average\",\n      Value: stats.Lowest_Average\n    }\n  },\n  {\n    json: {\n      Metrics: \"Overall Average\",\n      Value: stats.Overall_Average\n    }\n  },\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        624,
+        0
+      ],
+      "id": "fa6e2bb1-c4ed-4c65-b772-a9f0c1a20f85",
+      "name": "Code in JavaScript1"
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "pinData": {},
+  "triggerCount": 0,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}
